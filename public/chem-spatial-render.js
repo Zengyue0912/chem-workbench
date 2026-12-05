@@ -12,6 +12,24 @@ const unitZ = new THREE.Vector3(0,0,1);
 const zero = [0,0,0];
 const point = new THREE.Vector3();
 const axis = new THREE.Vector3();
+let glowSpriteTex = null;
+
+function getGlowTexture() {
+  if (glowSpriteTex) return glowSpriteTex;
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d');
+  const rad = g.createRadialGradient(64,64,2,64,64,64);
+  rad.addColorStop(0,'rgba(255,255,255,0.92)');
+  rad.addColorStop(0.35,'rgba(255,255,255,0.42)');
+  rad.addColorStop(0.75,'rgba(255,255,255,0.08)');
+  rad.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle = rad;
+  g.fillRect(0,0,128,128);
+  glowSpriteTex = new THREE.CanvasTexture(c);
+  glowSpriteTex.colorSpace = THREE.SRGBColorSpace;
+  return glowSpriteTex;
+}
 
 function paint(source) {
   const rgba = /^rgba\(([^,]+),([^,]+),([^,]+),([^)]+)\)$/.exec(source || '');
@@ -58,37 +76,50 @@ function geometry(shape) {
 function material(shape) {
   const [color,alpha] = paint(shape.col || shape.colA);
   const clear = shape.alpha ?? alpha;
-  if (shape.t === 'glow') return new THREE.MeshBasicMaterial({color,opacity:clear*.40,transparent:true,depthWrite:false});
+  if (shape.t === 'glow') {
+    return new THREE.SpriteMaterial({
+      map:getGlowTexture(),
+      color,
+      opacity:Math.min(0.68,clear*0.92),
+      transparent:true,
+      depthWrite:false,
+      depthTest:false,
+      blending:THREE.AdditiveBlending
+    });
+  }
   const isLiquid = Boolean((shape.flat && !shape.edge) || shape.liquid);
   const isGlass = !isLiquid && (shape.t === 'lathe' || shape.t === 'tube') && clear < .74;
   if (isGlass) {
-    const coat = Math.min(clear * .52, .38);
     return new THREE.MeshPhysicalMaterial({
-      color:new THREE.Color(color).lerp(new THREE.Color('#dff4f2'), .35),
-      roughness:shape.frosted ? .42 : .06,
-      metalness:.08,
-      ior:1.47,
+      color:shape.frosted ? '#eaf5f2' : '#ffffff',
+      roughness:shape.frosted ? .38 : .05,
+      metalness:0,
+      transmission:shape.frosted ? .55 : .92,
+      thickness:1.4,
+      ior:1.52,
+      attenuationColor:new THREE.Color('#dff3e6'),
+      attenuationDistance:45,
       clearcoat:shape.frosted ? .35 : 1.0,
-      clearcoatRoughness:shape.frosted ? .32 : .04,
-      reflectivity:.9,
-      envMapIntensity:shape.frosted ? .85 : 1.45,
+      clearcoatRoughness:shape.frosted ? .30 : .05,
+      envMapIntensity:1.5,
       transparent:true,
-      opacity:coat,
+      opacity:shape.frosted ? .46 : .22,
       depthWrite:false,
       side:THREE.DoubleSide
     });
   }
   if (isLiquid) {
+    const liqAlpha = Math.min(clear, 0.44);
     return new THREE.MeshPhysicalMaterial({
       color,
-      roughness:.12,
+      roughness:.08,
       metalness:0,
-      clearcoat:.85,
-      clearcoatRoughness:.08,
-      envMapIntensity:1.1,
-      transparent:clear < .98,
-      opacity:clear,
-      depthWrite:clear >= .92,
+      clearcoat:.9,
+      clearcoatRoughness:.06,
+      envMapIntensity:1.15,
+      transparent:true,
+      opacity:liqAlpha,
+      depthWrite:false,
       side:THREE.DoubleSide
     });
   }
@@ -141,10 +172,17 @@ function place(mesh,shape,offsets,part) {
     mesh.scale.setScalar(shape.r || shape.r1);
     mesh.quaternion.setFromUnitVectors(unitZ,axis.fromArray(shape.n || [0,1,0]).normalize());
   }
-  if (shape.t === 'sph' || shape.t === 'glow') mesh.scale.setScalar(shape.r);
+  if (shape.t === 'sph') mesh.scale.setScalar(shape.r);
+  if (shape.t === 'glow') mesh.scale.setScalar(shape.r * 1.15);
 }
 
 function addShape(shape,parent) {
+  if (shape.t === 'glow') {
+    const sprite = new THREE.Sprite(material(shape));
+    sprite.renderOrder = 4;
+    parent.add(sprite);
+    return sprite;
+  }
   const form = geometry(shape);
   if (!form) return null;
   const mesh = new THREE.Mesh(form,material(shape));
@@ -160,8 +198,8 @@ function addShape(shape,parent) {
 
 function release(mesh) {
   mesh.removeFromParent();
-  if (!Object.values(shared).includes(mesh.geometry)) mesh.geometry.dispose();
-  mesh.material.map?.dispose();
+  if (!mesh.isSprite && !Object.values(shared).includes(mesh.geometry)) mesh.geometry.dispose();
+  if (mesh.material.map && mesh.material.map !== glowSpriteTex) mesh.material.map.dispose();
   mesh.material.dispose();
 }
 

@@ -4007,7 +4007,7 @@ function hexGlow(h,a){
   return 'rgba('+parseInt(c.substr(1,2),16)+','+parseInt(c.substr(3,2),16)+','+parseInt(c.substr(5,2),16)+','+a+')';
 }
 const SIM={
-  DUR:{na:[2.6,1.6,1.6,6.0,4.2],tit:[3,2.5,2.5,7,4,3.5],flame:[3,3.5,4,3.5],drill_na:[3,4.5,4.5],drill_h2so4:[3,4.5,4.5],asm_gas:[1,1,1,1],asm_dist:[1,1,1,1],static:[3.2,3.2,3.2,3.2,3.2,3.2]},
+  DUR:{na:[2.6,1.6,1.6,6.0,4.2],tit:[3,2.5,2.5,7,4,3.5],flame:[2.8,4.2,5.2,4.0],drill_na:[3,4.5,4.5],drill_h2so4:[3,4.5,4.5],asm_gas:[1,1,1,1],asm_dist:[1,1,1,1],static:[3.2,3.2,3.2,3.2,3.2,3.2]},
   durations(item){const preset=SIM.DUR[item.id]||SIM.DUR[item.sim]||[];return item.steps.map((_,i)=>Number.isFinite(preset[i])&&preset[i]>0?preset[i]:3.2);},
   init(item){
     const e={item:item,step:0,stepT:0,playing:false,done:false,st:{}};
@@ -4091,10 +4091,10 @@ const SIM={
       /* 游动涟漪：钠球走到哪里，哪里泛起细涟漪（"游"的视觉暗示） */
       st.trailT=(st.trailT||0)+dt;
       if(st.trailT>0.18){st.trailT=0;st.ripples.push({x:na.x,z:na.z,r:0.05,a:0.55});}
-      const rate=e.step===3?(e.stepT<4?22:13):7;
+      const rate=e.step===3?(e.stepT<4?28:16):8;
       if(Math.random()<dt*rate){
         const tp=st.trail.length?st.trail[Math.floor(Math.random()*st.trail.length)]:na;
-        st.bubbles.push({x:tp.x+(Math.random()-.5)*.38,y:1.45+Math.random()*0.22,z:tp.z+(Math.random()-.5)*.38,r:0.055+Math.random()*0.075,vy:0.55+Math.random()*.45});
+        st.bubbles.push({x:tp.x+(Math.random()-.5)*.28,y:1.28+Math.random()*0.28,z:tp.z+(Math.random()-.5)*.28,r:0.024+Math.random()*0.026,vy:0.65+Math.random()*.45,ph:Math.random()*6.28});
       }
       /* 反应剧烈期燃起黄色火苗（贴钠球侧边，小而亮） */
       if(Math.random()<dt*(e.step===3?4.5:0.7))st.flames.push({x:na.x+(Math.random()-.5)*.34,y:1.98,z:na.z+(Math.random()-.5)*.34,r:0.06+Math.random()*.06,vy:0.55+Math.random()*.4,life:0.8+Math.random()*.4});
@@ -4103,7 +4103,7 @@ const SIM={
       if(e.stepT>0.5)st.redR=Math.min(1.48,st.redR+dt*0.85);
       st.redA=Math.min(0.8,(st.redR/1.48)*0.78);
     }
-    st.bubbles.forEach(b=>{b.y+=b.vy*dt;b.r+=dt*0.025;});
+    st.bubbles.forEach(b=>{b.y+=b.vy*dt;b.x+=Math.sin(b.y*12+(b.ph||0))*dt*0.18;b.r+=dt*0.008;});
     st.bubbles=st.bubbles.filter(b=>{
       if(b.y>=1.70){ /* 气泡到水面破裂：激起小涟漪，带出水汽 */
         if(Math.random()<0.34)st.ripples.push({x:b.x,z:b.z,r:0.04,a:0.5});
@@ -4134,7 +4134,7 @@ const SIM={
        注：本引擎 pitch 正方向为仰视（y 越高 view-z 越大越"远"），
        故高于水面的元素天然"远"于水面，必须显式提前，否则被大水面盘片盖住 */
     const zbAt=(x,y,z)=>Math.max(0,(E3.proj(x,y,z)[2]-E3.proj(x,1.7,z)[2])+0.1);
-    if(na&&na.r>0.05&&e.step<4){
+    if(na&&na.r>0.05&&e.step>=1&&e.step<4){
       const y=e.step<2?0.16+na.r*0.8:(e.step===2?(na.y||1.86):na.y);
       const zb=zbAt(na.x,y,na.z)+0.18;
       if(e.step===3)ex.push({t:'glow',c:[na.x,y,na.z],r:na.r*4.6,col:'rgba(255,232,190,.38)',zBias:zb+0.07});
@@ -4157,27 +4157,26 @@ const SIM={
     st.mist.forEach(m=>{
       ex.push({t:'glow',c:[m.x,m.y,m.z],r:m.r*2.6,col:'rgba(238,244,250,'+(m.a*0.8).toFixed(2)+')',zBias:zbAt(m.x,m.y,m.z)+0.4});
     });
-    /* 黄色火苗（贴钠球侧边的小橙焰，偏移+0.3 确保浮于水面之上、低于钠球层级） */
+    /* 紧贴钠球表面的熔融微火光（不飘出孤立橙色球体） */
     st.flames.forEach(f=>{
       const zb=zbAt(f.x,f.y,f.z)+0.10;
-      ex.push({t:'glow',c:[f.x,f.y,f.z],r:f.r*2.4,col:'rgba(255,150,50,.34)',zBias:zb+0.04});
-      ex.push(S([f.x,f.y,f.z],f.r,'#ff9d3c',{glow:true,zBias:zb}));
-      ex.push(S([f.x,f.y+f.r*0.5,f.z],f.r*0.55,'#ffe08a',{glow:true,zBias:zb}));
+      ex.push({t:'glow',c:[f.x,f.y,f.z],r:f.r*2.4,col:'rgba(255,150,50,.48)',zBias:zb+0.04});
+      ex.push({t:'glow',c:[f.x,f.y+f.r*0.35,f.z],r:f.r*1.3,col:'rgba(255,232,140,.55)',zBias:zb+0.05});
     });
     /* 酚酞液滴（步骤1滴入） */
     if(e.step===1&&e.stepT<1.2){
       const k=e.stepT/1.2;
       ex.push(S([0.3,2.0-k*0.3,0.2],0.06,'#c062a8',{glow:true}));
     }
-    /* 红色扩散：以钠球轨迹为瞬时源头扩散的粉红丝带 + 整体变红 */
+    /* 红色扩散：以钠球轨迹为瞬时源头扩散的粉红丝带 + 整杯渐进变红 */
     if(st.redA>0){
-      ex.push(L([[0.02,0.14],[1.46,0.2],[1.48,0.4],[1.48,1.68]],{col:'#dd4f86',alpha:st.redA,edge:null,flat:true,cull:true}));
-      ex.push(D([0,1.7,0],[0,1,0],1.46,'#d94a80',{alpha:Math.min(.85,st.redA+0.3),flat:true}));
+      ex.push(L([[0.02,0.135],[1.466,0.195],[1.488,0.4],[1.488,1.69]],{col:'#e84a8a',alpha:Math.min(0.88,st.redA*1.08),edge:null,flat:true,cull:true,liquid:true}));
+      ex.push(D([0,1.702,0],[0,1,0],1.468,'#e84a8a',{alpha:Math.min(.88,st.redA+0.25),flat:true,liquid:true}));
       (st.redSpots||[]).forEach(sp=>{
-        ex.push({t:'glow',c:[sp.x,1.705,sp.z],r:sp.r*1.2,col:'rgba(220,38,104,'+sp.a.toFixed(2)+')',zBias:0.05});
+        ex.push({t:'glow',c:[sp.x,1.705,sp.z],r:sp.r*0.55,col:'rgba(232,74,138,'+sp.a.toFixed(2)+')',zBias:0.05});
         if(sp.r<0.95)ex.push({t:'ring',c:[sp.x,1.71,sp.z],n:[0,1,0],r0:Math.max(0.02,sp.r-0.07),r1:sp.r,col:'rgba(196,22,72,'+(sp.a*0.85).toFixed(2)+')',zBias:0.06});
       });
-      ex.push({t:'glow',c:[0,1.15,0],r:1.25,col:'rgba(230,60,120,'+(st.redA*0.28).toFixed(2)+')'});
+      ex.push({t:'glow',c:[0,1.15,0],r:0.75,col:'rgba(232,74,138,'+(st.redA*0.24).toFixed(2)+')'});
     }
     return ex;
   },
@@ -4346,8 +4345,8 @@ const SIM={
     const map=['#ffd23d','#f5b814','#e45836','#2ec96e','#b672ef'];
     const inner=['#fff2b8','#fff5c4','#ffd9c0','#d0ffd9','#e9d8ff'];
     let idx=e.step;
-    if(idx===2&&e.stepT>=2)idx=3; /* 步骤3内：先钙（砖红）后铜（绿）分段演示 */
-    if(idx===3)idx=4; /* 钾焰（透过钴玻璃） */
+    if(idx===2&&e.stepT>=2.6)idx=3; /* 步骤3内：先钙（砖红）后铜（绿）分段演示 */
+    else if(idx===3)idx=4; /* 钾焰（透过钴玻璃） */
     const lerpHex=(a,b,t)=>{
       const pa=parseInt(a.slice(1),16),pb=parseInt(b.slice(1),16);
       const r=Math.round(((pa>>16)&255)*(1-t)+((pb>>16)&255)*t);
@@ -4374,36 +4373,35 @@ const SIM={
     const col=st.ele||'#ffd23d';
     const inner=st.inner||'#fff2b8';
     const t=st.glowT||0;
-    const sway=Math.sin(t*9)*0.025, lift=Math.sin(t*13)*0.05;
-    /* 三层动态摇曳火焰（外焰元素色 + 内亮芯 + 蓝底焰心） */
-    ex.push(L([[0.02,1.72],[0.15+sway*0.4,1.8],[0.24+sway,2.05+lift*0.3],[0.19-sway*0.7,2.4+lift*0.6],[0.09+sway*0.8,2.66+lift],[0.02,2.78+lift]],{col:col,alpha:e.step===0?0.62:0.84,edge:null,flat:true,cull:true,seg:20}));
-    ex.push(L([[0.02,1.72],[0.09,1.79],[0.13+sway*0.5,1.95+lift*0.2],[0.09-sway*0.4,2.15+lift*0.4],[0.04+sway*0.3,2.30+lift*0.6],[0.02,2.36+lift*0.6]],{col:inner,alpha:.88,edge:null,flat:true,cull:true,seg:18}));
-    ex.push(L([[0.02,1.72],[0.05,1.78],[0.06,1.88],[0.02,1.94]],{col:'#6eb6ee',alpha:.82,edge:null,flat:true,cull:true,seg:16}));
+    const sway=Math.sin(t*9)*0.032, lift=Math.sin(t*13)*0.08;
+    /* 三层动态摇曳火焰（外焰元素色 + 内亮芯 + 蓝底焰心，本体饱满高挑） */
+    ex.push(L([[0.02,1.72],[0.20+sway*0.4,1.84],[0.31+sway,2.22+lift*0.3],[0.25-sway*0.7,2.72+lift*0.6],[0.12+sway*0.8,3.12+lift],[0.02,3.32+lift]],{col:col,alpha:e.step===0?0.68:0.88,edge:null,flat:true,cull:true,seg:20,liquid:true}));
+    ex.push(L([[0.02,1.72],[0.12,1.82],[0.17+sway*0.5,2.08+lift*0.2],[0.12-sway*0.4,2.42+lift*0.4],[0.05+sway*0.3,2.68+lift*0.6],[0.02,2.78+lift*0.6]],{col:inner,alpha:.92,edge:null,flat:true,cull:true,seg:18,liquid:true}));
+    ex.push(L([[0.02,1.72],[0.06,1.80],[0.075,1.94],[0.02,2.02]],{col:'#6eb6ee',alpha:.88,edge:null,flat:true,cull:true,seg:16,liquid:true}));
     if(e.step>0){
-      /* 火光光晕（元素色光染，照亮周边环境） */
-      ex.push({t:'glow',c:[0,2.1,0],r:1.5,col:hexGlow(col,0.34)});
-      ex.push({t:'glow',c:[0,2.15,0],r:1.05,col:hexGlow(col,0.30)});
-      ex.push({t:'glow',c:[0,2.0,0],r:0.5,col:hexGlow(inner,0.35)});
+      /* 适度氛围光晕（不超过火焰高度 1.5 倍） */
+      ex.push({t:'glow',c:[0,2.35,0],r:0.75,col:hexGlow(col,0.28)});
+      ex.push({t:'glow',c:[0,2.15,0],r:0.42,col:hexGlow(inner,0.32)});
       /* 粒子火舌（柔光团主体 + 内芯亮点，随高度横向摇曳） */
       st.particles.forEach(p=>{
-        ex.push({t:'glow',c:[p.x,p.y,p.z],r:p.r*7.5,col:hexGlow(col,0.5)});
-        if(p.r>0.08)ex.push(S([p.x,p.y,p.z],p.r*0.55,inner,{glow:true}));
+        ex.push({t:'glow',c:[p.x,p.y,p.z],r:p.r*2.8,col:hexGlow(col,0.42)});
+        if(p.r>0.08)ex.push(S([p.x,p.y,p.z],p.r*0.5,inner,{glow:true}));
       });
       /* 飞溅火星（细长亮线段 + 微光晕） */
       st.sparks.forEach(s=>{
         ex.push(LN([s.x,s.y-s.r*2.2,s.z],[s.x,s.y+s.r*2.2,s.z],s.r*0.9,'#fff8e0'));
-        ex.push({t:'glow',c:[s.x,s.y,s.z],r:s.r*4,col:'rgba(255,250,220,.5)'});
+        ex.push({t:'glow',c:[s.x,s.y,s.z],r:s.r*2.2,col:'rgba(255,250,220,.45)'});
       });
       /* 铂丝尖端灼热 */
-      ex.push(S([0.05,1.95,0],0.045,inner,{glow:true}));
+      ex.push(S([0.05,1.95,0],0.048,inner,{glow:true}));
     }
-    if(e.step===3){ /* 蓝色钴玻璃：滤去钠的黄光干扰 */
-      ex.push(F([[1.15,1.6,-0.75],[1.15,1.6,0.75],[1.15,3.1,0.75],[1.15,3.1,-0.75]],'#2e63c9',{alpha:.42,edge:'#5e96ff',lw:1.3}));
-      ex.push(LN([1.15,1.6,-0.75],[1.15,1.6,0.75],0.015,'#7eb0ff'));
-      ex.push(LN([1.15,1.6,0.75],[1.15,3.1,0.75],0.015,'#7eb0ff'));
-      ex.push(LN([1.15,3.1,0.75],[1.15,3.1,-0.75],0.015,'#7eb0ff'));
-      ex.push(LN([1.15,3.1,-0.75],[1.15,1.6,-0.75],0.015,'#7eb0ff'));
-      ex.push({t:'glow',c:[0,2.15,0],r:1.15,col:'rgba(160,120,235,.32)'});
+    if(e.step===3){ /* 蓝色钴玻璃：置于火焰正前方（-z 朝向相机）滤去钠黄干扰 */
+      ex.push(F([[-0.65,1.65,-0.82],[0.65,1.65,-0.82],[0.65,3.35,-0.82],[-0.65,3.35,-0.82]],'#2858c8',{alpha:.40,edge:'#7eb0ff',lw:1.3}));
+      ex.push(LN([-0.65,1.65,-0.82],[0.65,1.65,-0.82],0.016,'#84b5ff'));
+      ex.push(LN([0.65,1.65,-0.82],[0.65,3.35,-0.82],0.016,'#84b5ff'));
+      ex.push(LN([0.65,3.35,-0.82],[-0.65,3.35,-0.82],0.016,'#84b5ff'));
+      ex.push(LN([-0.65,3.35,-0.82],[-0.65,1.65,-0.82],0.016,'#84b5ff'));
+      ex.push({t:'glow',c:[0,2.35,0],r:0.75,col:'rgba(140,100,245,.34)'});
     }
     return ex;
   },

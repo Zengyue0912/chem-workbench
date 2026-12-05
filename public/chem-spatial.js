@@ -318,7 +318,7 @@ function home(root) {
     <section aria-label="找考点"><div class="cw-head-row"><h2>从一个考点开始</h2>
       ${button('查解题步骤','data-cw-action="library"')}</div>
       <div class="cw-grid">${topics.map(lessonCard).join('')}</div></section>
-    <section aria-label="虚拟实验室"><div class="cw-head-row"><h2>虚拟实验室</h2><div class="cw-actions">${button('3D 化学课本目录','data-cw-action="book"',true)}${button('翻开《电解水》','data-cw-lesson="water"')}${button('进入自由实验台','data-cw-action="free-lab"')}</div></div><div class="cw-grid">${Object.keys(items).map(resourceCard).join('')}</div></section>
+    <section aria-label="虚拟实验室"><div class="cw-head-row"><h2>虚拟实验室</h2><div class="cw-actions">${button('3D 化学课本目录','data-cw-action="book"',true)}${button('翻开《电解水》','data-cw-lesson="water"')}${button('进入 2D 实验台','data-cw-action="free-lab"')}</div></div><div class="cw-grid">${Object.keys(items).map(resourceCard).join('')}</div></section>
     <section aria-label="历年真题"><div class="cw-head-row"><h2>历年真题</h2><div class="cw-actions">${button('查看全部试卷 →','data-cw-action="papers"',true)}</div></div>
     <p class="cw-quiet">近十年全国卷高考化学真题，在线作答、即时自测、逐选项解析。</p>
     <p class="cw-quiet">共 25 套 · 24 套有 PDF · 10 套交互版</p>
@@ -437,7 +437,7 @@ function openResources(kind) {
   const chapters = [...new Set(items[kind].map(item=>item.subName).filter(Boolean))];
   mount(names[kind],`<div class="cw-head-row"><h1>虚拟实验室</h1>${button('返回工作台','data-cw-action="home"')}</div>
     <div class="cw-lab-entry"><div><strong>3D 化学课本</strong><p>左页讲义，右页实验。从电解水开始试讲。</p></div>${button('打开课本','data-cw-action="book"',true)}</div>
-    <div class="cw-lab-entry"><div><strong>自由实验台</strong><p>选择试剂和用量，在两个容器里比较变色和沉淀。</p></div>${button('进入自由实验台','data-cw-action="free-lab"',true)}</div>
+    <div class="cw-lab-entry"><div><strong>2D 自由实验台（比色与沉淀）</strong><p>选择试剂和用量，在两个平面烧杯里定量比较变色和沉淀。</p></div>${button('进入 2D 实验台','data-cw-action="free-lab"',true)}</div>
     <nav class="cw-actions" aria-label="实验室资源类型">${Object.keys(names).map(key => button(names[key],
       'data-cw-kind="' + key + '" aria-pressed="' + (key === kind) + '"')).join('')}</nav>
     <div class="cw-filters"><label>搜${names[kind]}<input id="cwResourceSearch" type="search" placeholder="输入名称或用途"></label>
