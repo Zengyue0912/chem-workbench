@@ -69,12 +69,13 @@ body[data-theme="dark"]{
 .pt-bars{padding:6px 14px 4px}
 .pt-row{margin-bottom:4px}
 .pt-scroll{scroll-padding-bottom:52px}
+.pt-scroll::-webkit-scrollbar-corner{background:transparent}
 .pt-inner{padding:8px 14px 2px}
 .pt-grid{gap:2px}
-.pt-cell{min-height:30px;max-height:42px}
-.pt-z{font-size:10px;opacity:.9;top:3px;left:5px}
-.pt-sym{font-size:clamp(13px,1.15vw,18px);line-height:1.1}
-.pt-nm{font-size:10px;opacity:.95;line-height:1.15}
+.pt-cell{min-height:34px;max-height:46px;padding:10px 2px 3px;justify-content:flex-end}
+.pt-z{font-size:8.5px;opacity:.92;top:2px;left:3px;line-height:1}
+.pt-sym{font-size:clamp(11px,1.02vw,15px);line-height:1.05}
+.pt-nm{font-size:9px;opacity:.95;line-height:1.1;margin-top:1px}
 .pt-axis{font-size:10px}
 .pt-foot{padding:5px 14px 7px}
 
@@ -89,6 +90,7 @@ body:not([data-theme="dark"]) .pt-tab.on{color:var(--primary)}
 .ptdlg{max-height:calc(100dvh - 40px)}
 .pt-info{padding:16px 20px 22px}
 .pt-hd{margin-bottom:14px}
+.pt-hd h2{color:var(--text)}
 .pt-sec{margin-top:14px}
 .pt-kv{gap:5px 14px}
 @media (min-width:901px){

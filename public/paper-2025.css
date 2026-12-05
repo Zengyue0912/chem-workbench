@@ -67,7 +67,8 @@ a{color:var(--primary)}
 .pp-section>h2{font-size:18px;border-left:4px solid var(--primary);padding:6px 10px;margin:0 0 4px;background:linear-gradient(90deg,#eef7f3,transparent);border-radius:0 8px 8px 0}
 .pp-section-desc{margin:0 0 12px;font-size:13px;color:var(--muted)}
 
-.pp-q{padding:20px 22px;margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-card);transition:transform .3s,box-shadow .3s}
+.pp-q{padding:20px 22px;margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-card);transition:transform .3s,box-shadow .3s;scroll-margin-top:84px}
+.pp-part{scroll-margin-top:84px}
 .pp-q:hover{transform:translateY(-2px);box-shadow:var(--shadow-card-hover)}
 .pp-q--enter{animation:ppCardIn .5s cubic-bezier(.22,.8,.32,1) backwards}
 .pp-section article.pp-q--enter:nth-of-type(1){animation-delay:.02s}

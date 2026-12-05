@@ -1,7 +1,7 @@
 (function(){'use strict';
 const $=id=>document.getElementById(id),E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),D=globalThis.ChemTeacherDetails;
 let tab='overview',page=0,attention='',data=null,classes=[],lessons=[],catalog=null,profile=null,studentRequest=0;
-async function api(path,body){const r=await fetch('/api/data/'+path,{method:body===undefined?'GET':'POST',headers:body===undefined?{}:{'Content-Type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)})});const d=await r.json();if(!r.ok){const e=Error(d.error||'读取失败');e.status=r.status;throw e;}return d;}
+async function api(path,body){const r=await fetch('/api/data/'+path,{method:body===undefined?'GET':'POST',headers:body===undefined?{}:{'Content-Type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)})});const ct=r.headers.get('content-type')||'';if(!ct.includes('application/json')){const e=Error('当前为纯静态离线版本，教师后台需要配合云端或本机后端服务使用。');e.status=r.status;e.offline=true;throw e;}const d=await r.json();if(!r.ok){const e=Error(d.error||'读取失败');e.status=r.status;throw e;}return d;}
 const tell=s=>$('dashboardStatus').textContent=s;
 function scope(){return new URLSearchParams({from:$('from').value,to:$('to').value,class:$('classFilter').value,lesson:$('lessonFilter').value,q:$('search').value,page,attention});}
 function setOptions(node,items,empty){const selected=node.value;node.innerHTML='<option value="">'+E(empty)+'</option>'+items.map(x=>'<option value="'+E(x.value)+'">'+E(x.label)+'</option>').join('');if([...node.options].some(x=>x.value===selected))node.value=selected;}

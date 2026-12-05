@@ -318,3 +318,5 @@ mark.pp-hl--flash{outline:2px solid var(--accent);outline-offset:2px}
   .pp-opt-table th,.pp-opt-table td{padding:8px}
   .pp-opt-table-key{width:40px}
 }
+
+.pp-q,.pp-part{scroll-margin-top:84px}

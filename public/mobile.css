@@ -50,9 +50,21 @@ body.chem-drawer-open .docview { overflow: hidden; }
   .brand.university-brand .university-nav-seal { width: 30px; height: 30px; }
   .brand.university-brand .university-brand-copy strong { font-size: 13px; letter-spacing: 1px; }
   .brand.university-brand .university-brand-copy span { display: none; }
-  .searchbox { max-width: none; flex: 1; min-width: 0; }
+  .searchbox { max-width: none; flex: 1; min-width: 44px; position: relative; }
   .searchbox input { height: 40px; font-size: 14px; }
-  .top-acts { gap: 4px; }
+  .searchbox:focus-within {
+    position: fixed; left: 8px; right: 8px; top: calc(6px + env(safe-area-inset-top, 0));
+    z-index: 105; background: var(--card); border-radius: 10px;
+    box-shadow: var(--shadow-lg);
+  }
+  .search-drop {
+    position: fixed; left: 8px; right: 8px; top: calc(52px + env(safe-area-inset-top, 0));
+    width: auto; max-width: none; z-index: 106;
+  }
+  .top-acts { gap: 4px; flex: none; }
+  .cloud-entry { padding: 0 9px; font-size: 11px; white-space: nowrap; }
+  #btnPT span { display: none; }
+  #btnPT { padding: 0 10px; }
   #btnAssistant span { display: none; }
   #btnAssistant { padding: 0 10px; }
 
@@ -109,7 +121,12 @@ body.chem-drawer-open .docview { overflow: hidden; }
   .inspector.show { transform: translateY(0); }
   .insp-toggle { bottom: 12px; }
   .hud-hint { font-size: 11px; padding: 6px 10px; }
-  .exp-panel { max-width: calc(100vw - 20px); }
+  .exp-panel {
+    max-width: calc(100vw - 16px);
+    max-height: 44vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
 
   /* --- 3D 工具条：窄屏下单行横向滚动（W4）
          原为 flex-wrap 换行：按钮一多会在画布上方叠成两三行遮挡模型。

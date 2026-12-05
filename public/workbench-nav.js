@@ -268,8 +268,19 @@ function ensureCue(sc) {
 function updateCue(sc) {
   var cue = ensureCue(sc);
   if (!cue) return;
-  var show = (sc.scrollHeight > sc.clientHeight + 4)
-    && (sc.scrollTop + sc.clientHeight < sc.scrollHeight - 4);
+  var hasModal = Boolean(
+    document.querySelector('.ptmask.show, .quiz-mask.show, #cloudPanel, .wbl-flash-mask')
+  );
+  var isInteractiveSubView = sc.id === 'viewDoc' && Boolean(
+    sc.querySelector('#cwFreeLab, #cwBook, .vibe-player, .game-room')
+  );
+  var isModalChild = Boolean(sc.closest && sc.closest('.ptmask, .quiz-mask'));
+  var show = !hasModal
+    && !isModalChild
+    && !isInteractiveSubView
+    && (sc.scrollTop <= 28)
+    && (sc.scrollHeight > sc.clientHeight + 60)
+    && (sc.scrollTop + sc.clientHeight < sc.scrollHeight - 24);
   cue.classList.toggle('wb-cue-off', !show);
 }
 function watchScroller(sc) {
@@ -318,8 +329,6 @@ function patchAtomCanvas(cv) {
   } catch (e) { /* 宿主对象不可定义属性时静默放弃，不影响详情页 */ }
 }
 function setupPtDetail() {
-  var info = document.querySelector('.pt-info');
-  if (info) { watchScroller(info); updateCue(info); }
   var cv = $('atomCv');
   if (cv) patchAtomCanvas(cv);
 }

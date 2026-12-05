@@ -1142,9 +1142,9 @@ function injectZoneIn(root) {
   const discover = root.querySelector('.cw-discover') || (root.classList && root.classList.contains('cw-discover') ? root : null);
   if (discover) {
     if (discover.querySelector('.vibe-zone')) return;
+    if (discover.querySelector('#cwFreeLab, #cwBook, .vibe-player')) return;
     const hero = discover.querySelector('.cw-hero');
     if (hero) hero.insertAdjacentHTML('afterend', zoneHTML());
-    else discover.insertAdjacentHTML('afterbegin', zoneHTML());
     return;
   }
   const studio = root.querySelector('.studio-home') || (root.classList && root.classList.contains('studio-home') ? root : null);

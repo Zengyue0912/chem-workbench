@@ -296,3 +296,5 @@ mark.pp-hl--flash{outline:2px solid var(--accent);outline-offset:2px}
   #ppBgCanvas{display:none}
   html{scroll-behavior:auto}
 }
+
+.pp-q,.pp-part{scroll-margin-top:84px}
