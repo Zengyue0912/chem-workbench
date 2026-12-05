@@ -603,3 +603,223 @@ details.method-sop[open] .method-sop-overview.wb3d-sop-anim > section {
   }
   .vibe-zone-list { scroll-snap-type: none; }
 }
+
+
+/* ============================================================================
+ * Muse × Antigravity 实验室视觉升级层（统一色阶 + 毛玻璃控制坞 + 微光层次）
+ * ========================================================================== */
+:root {
+  --bg: #f4f5f0;
+  --bg-deep: #eaede7;
+  --card: #fcfcfa;
+  --primary: #2d5d4e;
+  --primary-dark: #1d4237;
+  --accent: #4d8a76;
+  --accent-light: #e2ede7;
+  --accent-bg: #eef4ef;
+  --border: #d9e1db;
+  --border-strong: #b6c5bc;
+  --glass: rgba(250, 251, 247, 0.80);
+  --glass-edge: rgba(255, 255, 255, 0.74);
+  --glass-shadow: 0 8px 28px -6px rgba(22, 48, 40, 0.13), 0 1px 3px rgba(22, 48, 40, 0.06);
+  --scene-bg1: #f7f8f3;
+  --scene-bg2: #e3eae3;
+  --chem-brand: #2d5d4e;
+  --chem-brand-soft: #4d8a76;
+  --chem-brand-line: #b9cbc1;
+  --chem-shadow-sm: 0 2px 6px rgba(22, 48, 40, 0.05);
+  --chem-shadow-md: 0 6px 18px rgba(22, 48, 40, 0.09);
+  --chem-shadow-lift: 0 14px 30px -8px rgba(22, 48, 40, 0.16);
+}
+
+body[data-theme="dark"] {
+  --bg: #121c19;
+  --bg-deep: #0d1512;
+  --card: #1a2723;
+  --primary: #8cc9ad;
+  --accent: #68ad91;
+  --accent-bg: #20332d;
+  --border: #2c4038;
+  --glass: rgba(20, 32, 28, 0.80);
+  --glass-edge: rgba(154, 214, 188, 0.16);
+  --glass-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --scene-bg1: #162420;
+  --scene-bg2: #0c1513;
+}
+
+/* ---------- 3D 舞台与深海实验室墨绿光学舞台 ---------- */
+.viewport.cw-webgl-on,
+.cw-hero-visual,
+.cw-topic-picture,
+.cw-card-picture,
+.vibe-stage {
+  background:
+    radial-gradient(circle at 50% 42%, rgba(92, 168, 146, 0.14) 0%, transparent 58%),
+    radial-gradient(ellipse at 50% 35%, #193b37 0%, #102826 54%, #081716 100%);
+}
+
+.viewport::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(90, 130, 118, 0.14) 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse 78% 72% at 50% 48%, #000 30%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 78% 72% at 50% 48%, #000 30%, transparent 100%);
+}
+.viewport.cw-webgl-on::before {
+  background-image: radial-gradient(rgba(162, 224, 206, 0.12) 1px, transparent 1px);
+}
+
+/* ---------- 悬浮毛玻璃控制坞（toolbar / exp-panel / hud-hint） ---------- */
+.toolbar {
+  border-radius: 14px;
+  padding: 5px 7px;
+  gap: 4px;
+  background: var(--glass);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 1px 0 var(--glass-edge), var(--glass-shadow);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+}
+.tool-btn {
+  border-radius: 9px;
+  transition: background-color var(--fx-dur-fast) var(--fx-ease), color var(--fx-dur-fast) var(--fx-ease), transform var(--fx-dur-fast) var(--fx-ease);
+}
+.tool-btn:active { transform: scale(.96); }
+.tool-sep { height: 16px; opacity: .55; }
+
+.exp-panel {
+  padding: 13px 15px;
+  border-radius: 14px;
+  background: var(--glass);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 1px 0 var(--glass-edge), var(--glass-shadow);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+}
+.exp-steps .st { height: 3px; transition: background-color .3s ease, box-shadow .3s ease; }
+.exp-steps .st.cur { box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.22); }
+
+.hud-hint {
+  border-radius: 999px;
+  background: var(--glass);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 1px 0 var(--glass-edge), var(--chem-shadow-sm);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.viewport.cw-webgl-on .toolbar,
+.viewport.cw-webgl-on .exp-panel,
+.viewport.cw-webgl-on .hud-hint {
+  background: rgba(12, 31, 29, 0.76);
+  border-color: rgba(145, 214, 192, 0.24);
+  color: #dcf2eb;
+  box-shadow: inset 0 1px 0 rgba(190, 245, 228, 0.14), 0 12px 32px rgba(4, 14, 13, 0.45);
+}
+.viewport.cw-webgl-on .exp-panel h4,
+.viewport.cw-webgl-on .exp-panel .step-txt { color: #e8f7f2; }
+.viewport.cw-webgl-on .tool-btn { color: #b5dad0; }
+.viewport.cw-webgl-on .tool-btn:hover { background: rgba(145, 214, 192, 0.16); color: #fff; }
+.viewport.cw-webgl-on .tool-btn.on { background: #3c8671; color: #fff; }
+.viewport.cw-webgl-on .tool-sep { background: rgba(145, 214, 192, 0.25); }
+
+/* ---------- 右侧详情面板：毛玻璃吸顶 + 学术表格感 ---------- */
+.insp-head {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: var(--glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.prop-grid dt,
+.prop-grid dd {
+  border-bottom: 1px dashed var(--border);
+  padding-bottom: 5px;
+}
+.prop-grid dd { font-variant-numeric: tabular-nums; }
+.insp-sec h3::before {
+  width: 3px;
+  height: 11px;
+  border-radius: 99px;
+  background: var(--primary);
+}
+
+/* ---------- 首页与预览卡片微光层次 ---------- */
+.cw-discover .cw-card,
+.vibe-card,
+.home-shortcut {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, transparent 45%), var(--card);
+  border-color: var(--border);
+  box-shadow: inset 0 1px 0 var(--glass-edge), var(--chem-shadow-sm);
+  transition: transform .26s cubic-bezier(.22, .61, .36, 1), box-shadow .26s cubic-bezier(.22, .61, .36, 1), border-color .22s ease;
+}
+body[data-theme="dark"] .cw-discover .cw-card,
+body[data-theme="dark"] .vibe-card,
+body[data-theme="dark"] .home-shortcut {
+  background: linear-gradient(180deg, rgba(160, 224, 200, 0.06) 0%, transparent 45%), var(--card);
+}
+.cw-discover .cw-card:hover,
+.vibe-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent);
+  box-shadow: inset 0 1px 0 var(--glass-edge), var(--chem-shadow-lift);
+}
+.cw-card-picture { position: relative; }
+.cw-card-picture::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgba(170, 232, 212, 0.14), inset 0 -18px 24px -14px rgba(5, 16, 15, 0.45);
+}
+.wb3d-veil::before {
+  background: linear-gradient(115deg, transparent 0%, rgba(171, 240, 206, 0.11) 48%, transparent 100%);
+}
+
+/* ---------- 实验兜底预览专属微动画 ---------- */
+.wb3d-fallback-art svg { overflow: visible; }
+@keyframes wb3d-drop-fall {
+  0% { transform: translateY(0); opacity: 0; }
+  25% { opacity: 1; }
+  75% { transform: translateY(15px); opacity: 1; }
+  100% { transform: translateY(18px); opacity: 0; }
+}
+@keyframes wb3d-ripple-pulse {
+  0% { transform: scale(.45); opacity: .9; }
+  100% { transform: scale(1.45); opacity: 0; }
+}
+@keyframes wb3d-flame-sway {
+  0%, 100% { transform: rotate(-3deg) scaleY(1); }
+  50% { transform: rotate(3deg) scaleY(1.07); }
+}
+@keyframes wb3d-na-bob {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(3px, -2px); }
+}
+.wb3d-anim-drop { animation: wb3d-drop-fall 1.7s ease-in infinite; }
+.wb3d-anim-ripple { transform-origin: center; animation: wb3d-ripple-pulse 1.7s ease-out infinite; }
+.wb3d-anim-flame { transform-origin: 32px 46px; animation: wb3d-flame-sway 1.4s ease-in-out infinite; }
+.wb3d-anim-na { animation: wb3d-na-bob 1.5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .wb3d-anim-drop, .wb3d-anim-ripple, .wb3d-anim-flame, .wb3d-anim-na { animation: none; }
+}
+
+/* 手动滴定面板在 WebGL 深海舞台下的高对比度适配 */
+.viewport.cw-webgl-on .tp-metrics > div,
+.viewport.cw-webgl-on .tp-feedback,
+.viewport.cw-webgl-on .tp-readings input,
+.viewport.cw-webgl-on .tp-chart {
+  background: rgba(18, 43, 40, 0.85);
+  border-color: rgba(145, 214, 192, 0.24);
+  color: #e6f6f1;
+}
+.viewport.cw-webgl-on .tp-metrics b { color: #8be0c5; }
+.viewport.cw-webgl-on .tp-metrics small,
+.viewport.cw-webgl-on .tp-readings label { color: #a7cfc3; }
+.viewport.cw-webgl-on .tp-feedback.ok { background: rgba(21, 128, 61, 0.28); color: #bbf7d0; }
+.viewport.cw-webgl-on .tp-feedback.warn { background: rgba(180, 83, 9, 0.30); color: #fde68a; }
+.viewport.cw-webgl-on .tp-feedback.bad { background: rgba(185, 28, 28, 0.32); color: #fecaca; }

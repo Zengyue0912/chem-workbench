@@ -58,14 +58,67 @@ function geometry(shape) {
 function material(shape) {
   const [color,alpha] = paint(shape.col || shape.colA);
   const clear = shape.alpha ?? alpha;
-  if (shape.t === 'glow') return new THREE.MeshBasicMaterial({color,opacity:clear*.38,transparent:true,depthWrite:false});
-  const glass = (shape.t === 'lathe' || shape.t === 'tube') && clear < .74 && !shape.liquid;
-  const coat = glass ? clear*.72 : clear;
+  if (shape.t === 'glow') return new THREE.MeshBasicMaterial({color,opacity:clear*.40,transparent:true,depthWrite:false});
+  const isLiquid = Boolean((shape.flat && !shape.edge) || shape.liquid);
+  const isGlass = !isLiquid && (shape.t === 'lathe' || shape.t === 'tube') && clear < .74;
+  if (isGlass) {
+    const coat = Math.min(clear * .52, .38);
+    return new THREE.MeshPhysicalMaterial({
+      color:new THREE.Color(color).lerp(new THREE.Color('#dff4f2'), .35),
+      roughness:shape.frosted ? .42 : .06,
+      metalness:.08,
+      ior:1.47,
+      clearcoat:shape.frosted ? .35 : 1.0,
+      clearcoatRoughness:shape.frosted ? .32 : .04,
+      reflectivity:.9,
+      envMapIntensity:shape.frosted ? .85 : 1.45,
+      transparent:true,
+      opacity:coat,
+      depthWrite:false,
+      side:THREE.DoubleSide
+    });
+  }
+  if (isLiquid) {
+    return new THREE.MeshPhysicalMaterial({
+      color,
+      roughness:.12,
+      metalness:0,
+      clearcoat:.85,
+      clearcoatRoughness:.08,
+      envMapIntensity:1.1,
+      transparent:clear < .98,
+      opacity:clear,
+      depthWrite:clear >= .92,
+      side:THREE.DoubleSide
+    });
+  }
+  const hex = String(color || '').toLowerCase();
+  const isMetal = Boolean(shape.metal) || /#(?:5d6870|9aa4ad|b8c4cc|dfe6ec|3b494f|8d9caa|6e8791|7996a3|374854)/.test(hex);
+  if (isMetal) {
+    return new THREE.MeshPhysicalMaterial({
+      color,
+      roughness:.24,
+      metalness:.82,
+      clearcoat:.35,
+      clearcoatRoughness:.2,
+      envMapIntensity:1.25,
+      transparent:clear < .98,
+      opacity:clear,
+      depthWrite:clear >= .92,
+      side:THREE.DoubleSide
+    });
+  }
   return new THREE.MeshPhysicalMaterial({
-    color:glass ? new THREE.Color(color).multiplyScalar(.70) : color,
-    roughness:glass ? .18 : .48,metalness:glass ? .12 : .055,
-    clearcoat:glass ? .92 : .22,clearcoatRoughness:glass ? .17 : .35,
-    transparent:coat < .98,opacity:coat,depthWrite:coat >= .92,side:THREE.DoubleSide,
+    color,
+    roughness:.58,
+    metalness:.04,
+    clearcoat:.32,
+    clearcoatRoughness:.3,
+    envMapIntensity:.95,
+    transparent:clear < .98,
+    opacity:clear,
+    depthWrite:clear >= .92,
+    side:THREE.DoubleSide,
     map:shape.txt && shape.vs?.length === 4 ? printTexture(shape) : null
   });
 }
@@ -95,7 +148,12 @@ function addShape(shape,parent) {
   const form = geometry(shape);
   if (!form) return null;
   const mesh = new THREE.Mesh(form,material(shape));
-  if (shape.txt) mesh.renderOrder = 1;
+  const clear = shape.alpha ?? 1;
+  const isLiquid = Boolean((shape.flat && !shape.edge) || shape.liquid);
+  const isGlass = !isLiquid && (shape.t === 'lathe' || shape.t === 'tube') && clear < .74;
+  if (isLiquid) mesh.renderOrder = 1;
+  else if (shape.txt) mesh.renderOrder = 2;
+  else if (isGlass) mesh.renderOrder = 3;
   parent.add(mesh);
   return mesh;
 }
@@ -111,10 +169,16 @@ function floorShadow() {
   const sheet = document.createElement('canvas');
   sheet.width = sheet.height = 128;
   const ctx = sheet.getContext('2d');
-  const shade = ctx.createRadialGradient(64,64,8,64,64,62);
-  shade.addColorStop(0,'rgba(0,0,0,.52)');
+  const shade = ctx.createRadialGradient(64,64,6,64,64,60);
+  shade.addColorStop(0,'rgba(4,18,16,.56)');
+  shade.addColorStop(.55,'rgba(8,30,27,.22)');
   shade.addColorStop(1,'rgba(0,0,0,0)');
   ctx.fillStyle = shade;
+  ctx.fillRect(0,0,128,128);
+  const caustic = ctx.createRadialGradient(78,50,2,78,50,24);
+  caustic.addColorStop(0,'rgba(205,245,235,.16)');
+  caustic.addColorStop(1,'rgba(205,245,235,0)');
+  ctx.fillStyle = caustic;
   ctx.fillRect(0,0,128,128);
   const material = new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sheet),transparent:true,depthWrite:false});
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1,1),material);
@@ -133,6 +197,21 @@ export function createLabRenderer(viewport,controlCanvas) {
   view.toneMappingExposure = 1.22;
 
   const scene = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(view);
+  const envScene = new THREE.Scene();
+  envScene.background = new THREE.Color('#0c1f1d');
+  const topPanel = new THREE.Mesh(new THREE.PlaneGeometry(10,6),new THREE.MeshBasicMaterial({color:'#f8fffc',side:THREE.DoubleSide}));
+  topPanel.position.set(0,6,0);
+  topPanel.rotation.x = Math.PI/2;
+  const sideWin = new THREE.Mesh(new THREE.PlaneGeometry(5,8),new THREE.MeshBasicMaterial({color:'#bcece0',side:THREE.DoubleSide}));
+  sideWin.position.set(-7,2,3);
+  sideWin.lookAt(0,0,0);
+  envScene.add(topPanel,sideWin);
+  scene.environment = pmrem.fromScene(envScene,0.04).texture;
+  pmrem.dispose();
+  topPanel.geometry.dispose(); topPanel.material.dispose();
+  sideWin.geometry.dispose(); sideWin.material.dispose();
+
   const camera = new THREE.PerspectiveCamera(45,1,.05,400);
   const flip = new THREE.Group();
   flip.scale.z = -1;

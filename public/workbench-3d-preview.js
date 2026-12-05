@@ -30,7 +30,7 @@
 
 /* ---------------- 常量与小工具 ---------------- */
 var DRAG_PX = 6;            /* 超过该位移视为拖拽，抑制随后那次点击 */
-var AUTO_SPEED = 0.25;      /* 自动慢转角速度 rad/s（与首页 H₂O 画布一致） */
+var AUTO_SPEED = 0.20;      /* 自动慢转角速度 rad/s（从容实验室橱窗感） */
 var INERTIA = 0.93;         /* 惯性衰减（与主查看器 inline-07-viewer.js 一致） */
 var DPR_CAP = 1.5;          /* 预览画布 DPR 上限 */
 var TOAST_GAP = 4000;       /* 同一兜底预览拖拽提示的最短间隔（ms） */
@@ -42,6 +42,11 @@ var reducedMotion = !!(window.matchMedia && matchMedia('(prefers-reduced-motion:
 
 var ROTATE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>';
 var ORBIT_ICON = '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><ellipse cx="32" cy="32" rx="28" ry="11" transform="rotate(-24 32 32)" opacity=".55"/><ellipse cx="32" cy="32" rx="28" ry="11" transform="rotate(24 32 32)" opacity=".55"/><circle cx="32" cy="32" r="7" fill="currentColor" stroke="none"/><circle cx="52" cy="20" r="3.4" fill="currentColor" stroke="none"/><circle cx="14" cy="44" r="2.6" fill="currentColor" stroke="none"/></svg>';
+var EXP_ICONS = {
+  tit: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M29 8h6v14l-3 5-3-5V8z" opacity=".8"/><circle class="wb3d-anim-drop" cx="32" cy="28" r="2.6" fill="#f472b6" stroke="none"/><path d="M24 38l-6 15a3 3 0 0 0 2.8 4h22.4a3 3 0 0 0 2.8-4l-6-15" opacity=".75"/><ellipse class="wb3d-anim-ripple" cx="32" cy="47" rx="7" ry="2.2" stroke="#f472b6" stroke-width="1.6"/></svg>',
+  flame: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path class="wb3d-anim-flame" d="M32 12c6 9 10 15 10 22a10 10 0 0 1-20 0c0-7 4-13 10-22z" fill="rgba(251,191,36,0.22)" stroke="#fbbf24"/><path class="wb3d-anim-flame" d="M32 22c3.2 5 5 8.5 5 12a5 5 0 0 1-10 0c0-3.5 1.8-7 5-12z" fill="#fde68a" stroke="none"/><rect x="24" y="45" width="16" height="10" rx="3" opacity=".75"/></svg>',
+  na: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 20h32v28a6 6 0 0 1-6 6H22a6 6 0 0 1-6-6V20z" opacity=".72"/><path d="M18 34c5-2 9 2 14 0s9-2 14 0" stroke="#f472b6" stroke-width="1.8"/><circle class="wb3d-anim-na" cx="30" cy="32" r="4.5" fill="#e2f1f8" stroke="none"/><circle class="wb3d-anim-ripple" cx="30" cy="34" r="6" stroke="#99f6e4" stroke-width="1.4"/></svg>'
+};
 
 /* ---------------- 状态 ---------------- */
 var registry = [];          /* 所有预览实例 */
@@ -146,8 +151,8 @@ function drawPreview(inst) {
   if (!E3 || !inst.model || inst.w < 2 || inst.h < 2) return;
   var cam = E3.cam;
   var saved = saveCam();
-  cam.yaw = inst.yaw;
-  cam.pitch = inst.pitch;
+  cam.yaw = inst.yaw + (inst.parYaw || 0);
+  cam.pitch = clamp(inst.pitch + (inst.parPitch || 0), -1.45, 1.45);
   cam.dist = inst.dist;
   cam.fov = Math.min(inst.w, inst.h) * 0.86;
   cam.cx = inst.w / 2;
@@ -211,6 +216,16 @@ function tick(ts) {
     if (active === inst && !inst.hover && !inst.dragging && inst.visible &&
         !reducedMotion && !document.hidden) {
       inst.yaw += dt * AUTO_SPEED;
+      inst.pitch = 0.28 + Math.sin(ts * 0.0011) * 0.045;
+      inst.needsDraw = true;
+    }
+    /* 悬停指针微视差跟随 */
+    var targetParYaw = (inst.hover && !inst.dragging && !reducedMotion) ? inst.targetParYaw : 0;
+    var targetParPitch = (inst.hover && !inst.dragging && !reducedMotion) ? inst.targetParPitch : 0;
+    if (Math.abs(targetParYaw - inst.parYaw) > 0.001 || Math.abs(targetParPitch - inst.parPitch) > 0.001) {
+      var lerp = Math.min(1, dt * 8);
+      inst.parYaw += (targetParYaw - inst.parYaw) * lerp;
+      inst.parPitch += (targetParPitch - inst.parPitch) * lerp;
       inst.needsDraw = true;
     }
     /* 惯性（与主查看器相同的衰减） */
@@ -222,7 +237,7 @@ function tick(ts) {
       inst.needsDraw = true;
     }
     if (inst.needsDraw && inst.visible) drawPreview(inst);
-    if (inst.visible && (active === inst || Math.abs(inst.vyaw) > 1e-4 || Math.abs(inst.vpitch) > 1e-4)) {
+    if (inst.visible && (active === inst || inst.hover || Math.abs(targetParYaw - inst.parYaw) > 0.001 || Math.abs(inst.vyaw) > 1e-4 || Math.abs(inst.vpitch) > 1e-4)) {
       keepGoing = true;
     }
   }
@@ -252,7 +267,8 @@ function fallbackPreview(inst, reason) {
   var note = reason === 'sim'
     ? '实验模拟需在 3D 视图中播放'
     : '点击进入 3D 视图查看';
-  art.innerHTML = ORBIT_ICON + '<b>点击进入 3D 交互</b><small>' + note + '</small>';
+  var icon = EXP_ICONS[inst.id] || ORBIT_ICON;
+  art.innerHTML = icon + '<b>点击进入 3D 交互</b><small>' + note + '</small>';
   inst.wrap.appendChild(art);
 }
 
@@ -329,6 +345,7 @@ function upgrade(img) {
     kind: kind, id: id, label: label,
     model: null, ready: false, failed: false, loading: false,
     yaw: 0.55, pitch: 0.30, dist: 0, vyaw: 0, vpitch: 0,
+    parYaw: 0, parPitch: 0, targetParYaw: 0, targetParPitch: 0,
     dragging: false, moved: false, hover: false, visible: false,
     w: 0, h: 0, dpr: 1, needsDraw: true, ro: null,
     sx: 0, sy: 0, px: 0, py: 0, suppressClick: false, lastToast: 0,
@@ -362,7 +379,19 @@ function upgrade(img) {
   });
   wrap.addEventListener('pointermove', function (e) {
     if (e.pointerType === 'mouse') inst.hover = true;
-    if (!inst.dragging) return;
+    if (!inst.dragging) {
+      if (inst.ready && inst.hover && !reducedMotion) {
+        var r = wrap.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) {
+          var nx = ((e.clientX - r.left) / r.width) * 2 - 1;
+          var ny = ((e.clientY - r.top) / r.height) * 2 - 1;
+          inst.targetParYaw = clamp(nx, -1, 1) * 0.22;
+          inst.targetParPitch = clamp(ny, -1, 1) * 0.14;
+          ensureLoop();
+        }
+      }
+      return;
+    }
     var dx = e.clientX - inst.px;
     var dy = e.clientY - inst.py;
     inst.px = e.clientX; inst.py = e.clientY;
@@ -400,7 +429,7 @@ function upgrade(img) {
   wrap.addEventListener('pointerup', endDrag);
   wrap.addEventListener('pointercancel', endDrag);
   wrap.addEventListener('pointerenter', function () { inst.hover = true; });
-  wrap.addEventListener('pointerleave', function () { inst.hover = false; });
+  wrap.addEventListener('pointerleave', function () { inst.hover = false; inst.targetParYaw = 0; inst.targetParPitch = 0; ensureLoop(); });
 
   /* 捕获阶段拦截点击：拖拽后抑制跳转；非按钮容器则点击进入 3D 视图 */
   wrap.addEventListener('click', function (e) {
