@@ -1,0 +1,526 @@
+/* ══════════════════════════════════════════════════════════════════════
+   高中化学 3D 考点工作台 · 「实验记录本 × 墨绿黑板 × 活体化学仪器」视觉层
+   参照数学工作台 notebook.css 美学体系，专为化学学科定制
+   ══════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --paper: #F4F0E6;
+  --paper-deep: #ECE6D6;
+  --card: #FFFDF8;
+  --grid-minor: rgba(34, 108, 92, 0.075);
+  --grid-major: rgba(34, 108, 92, 0.155);
+
+  --ink: #17191E;
+  --ink-2: #464A53;
+  --ink-3: #7A7D84;
+  --ink-line: rgba(23, 25, 30, 0.14);
+
+  --hl: #FFE45C;
+  --hl-soft: rgba(255, 228, 92, 0.55);
+  --pen-red: #D23A2A;
+  --pen-blue: #2447C9;
+  --chem-teal: #0F766E;
+  --chem-emerald: #138A5E;
+  --chem-amber: #D97706;
+  --chem-phenol: #DB2777;
+
+  --board: #24322C;
+  --board-2: #1C2823;
+  --chalk: #F3F0E7;
+  --chalk-yellow: #F4E38C;
+  --chalk-pink: #F5AFAF;
+  --chalk-blue: #A3D1F0;
+  --chalk-green: #A7F3D0;
+  --wood: #8A5A35;
+
+  --font-serif-cn: "Songti SC", "STSongti-SC-Black", "Noto Serif SC", "Noto Serif CJK SC",
+    "Source Han Serif SC", "Source Han Serif CN", "STSong", "SimSun", serif;
+  --font-kai: "Kaiti SC", "STKaiti", "KaiTi", "BiauKai", "楷体", serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  --font-mono: "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+
+  --paper-shadow: 0 1px 0 rgba(60, 40, 10, 0.05), 0 2px 4px rgba(60, 40, 10, 0.05),
+    0 18px 34px -16px rgba(60, 40, 10, 0.26);
+  --paper-shadow-hover: 0 1px 0 rgba(60, 40, 10, 0.05), 0 4px 10px rgba(60, 40, 10, 0.07),
+    0 28px 46px -18px rgba(60, 40, 10, 0.34);
+  --ease-out: cubic-bezier(0.2, 0.75, 0.2, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(var(--grid-minor) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
+  background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+  background-position: -1px -1px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+body::before {
+  content: "";
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  opacity: 0.55;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .14 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+::selection { background: var(--hl); color: var(--ink); }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--chem-teal); outline-offset: 2px; }
+
+.lab-wrap { max-width: 1220px; margin: 0 auto; padding: 0 28px; position: relative; }
+.lab-band { position: relative; padding: 68px 0; }
+.lab-band + .lab-band { border-top: 1px dashed rgba(23, 25, 30, 0.14); }
+
+/* ─────────────────────────── 1. 顶栏 ─────────────────────────── */
+.clab-nav {
+  position: sticky; top: 0; z-index: 60;
+  background: rgba(244, 240, 230, 0.88);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(23, 25, 30, 0.15);
+  box-shadow: 0 3px 0 -2px rgba(210, 58, 42, 0.32);
+}
+.clab-nav-in {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 20px; height: 64px;
+}
+.clab-brand { display: flex; align-items: center; gap: 11px; flex-shrink: 0; }
+.clab-brand img {
+  width: 34px; height: 34px; border-radius: 8px; object-fit: cover;
+  border: 1.5px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--hl);
+}
+.clab-brand-text { display: flex; flex-direction: column; line-height: 1.2; }
+.clab-brand-text strong {
+  font-family: var(--font-serif-cn); font-size: 16px; font-weight: 900;
+  letter-spacing: 0.02em; color: var(--ink);
+}
+.clab-brand-text span { font-size: 11.5px; color: var(--ink-3); font-family: var(--font-mono); }
+
+.clab-nav-links { display: flex; align-items: center; gap: 6px; }
+.clab-nav-links a {
+  padding: 6px 12px; border-radius: 5px; font-size: 14px; font-weight: 600;
+  color: var(--ink-2); transition: background-color .16s var(--ease-out), color .16s var(--ease-out);
+}
+.clab-nav-links a:hover { background: rgba(23, 25, 30, 0.06); color: var(--ink); }
+.clab-nav-links a.active {
+  color: var(--ink); font-weight: 800;
+  background: linear-gradient(transparent 54%, var(--hl) 54%, var(--hl) 88%, transparent 88%);
+}
+
+.clab-nav-acts { display: flex; align-items: center; gap: 10px; }
+.clab-btn-dark {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 9px 18px; border-radius: 7px; border: 1.5px solid var(--ink);
+  background: var(--ink); color: #FFFDF8; font-size: 14px; font-weight: 700;
+  box-shadow: 3px 3px 0 var(--pen-red);
+  transition: transform .16s var(--ease-out), box-shadow .16s var(--ease-out), background-color .16s;
+}
+.clab-btn-dark:hover {
+  background: #000; transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--pen-red);
+}
+.clab-btn-ghost {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 9px 16px; border-radius: 7px; border: 1.5px solid rgba(23, 25, 30, 0.25);
+  background: var(--card); color: var(--ink); font-size: 14px; font-weight: 700;
+  transition: border-color .16s, background-color .16s, transform .16s;
+}
+.clab-btn-ghost:hover { border-color: var(--ink); background: #fff; transform: translateY(-1px); }
+
+/* ─────────────────────────── 2. 章节头 ─────────────────────────── */
+.lab-sec-head { display: flex; align-items: flex-start; gap: 18px; margin-bottom: 32px; flex-wrap: wrap; }
+.lab-sec-no {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 52px; font-weight: 700; line-height: 0.9; color: var(--pen-red);
+  transform: rotate(-4deg); display: inline-block; margin-top: 8px;
+}
+.lab-sec-titles { flex: 1; min-width: 240px; }
+.lab-sec-kicker {
+  font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.14em;
+  color: var(--ink-3); text-transform: uppercase; margin-bottom: 4px;
+}
+.lab-sec-h2 {
+  margin: 0; font-family: var(--font-serif-cn); font-size: clamp(26px, 3vw, 34px);
+  font-weight: 900; line-height: 1.2; color: var(--ink); letter-spacing: -0.01em;
+}
+.lab-sec-note {
+  margin: 6px 0 0; font-family: var(--font-kai); font-size: 16px; color: var(--ink-2);
+}
+
+/* ─────────────────────────── 3. 首屏实验记录纸 ─────────────────────────── */
+.clab-hero {
+  position: relative; padding: 54px 0 68px; overflow: hidden;
+  border-bottom: 1.5px solid rgba(23, 25, 30, 0.12);
+}
+.clab-hero-canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 0;
+}
+.clab-binder-holes {
+  position: absolute; left: 20px; top: 0; bottom: 0; width: 22px;
+  display: flex; flex-direction: column; justify-content: space-evenly;
+  pointer-events: none; z-index: 1;
+}
+.clab-binder-holes i {
+  width: 14px; height: 14px; border-radius: 50%;
+  background: rgba(23, 25, 30, 0.12);
+  box-shadow: inset 1px 2px 3px rgba(0, 0, 0, 0.22);
+}
+.clab-margin-line {
+  position: absolute; left: 60px; top: 0; bottom: 0; width: 1.5px;
+  background: rgba(210, 58, 42, 0.28); pointer-events: none; z-index: 1;
+}
+.clab-deco { position: absolute; pointer-events: none; user-select: none; z-index: 1; }
+.clab-deco-coffee { right: 5%; top: 14px; width: 160px; opacity: 0.42; transform: rotate(12deg); }
+.clab-deco-pencil { right: 20%; bottom: -26px; width: 210px; opacity: 0.88; transform: rotate(-18deg); }
+
+.clab-hero-grid {
+  position: relative; z-index: 2;
+  display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(340px, 470px);
+  gap: 44px; align-items: center;
+}
+.clab-sheet-meta {
+  display: inline-flex; align-items: center; gap: 12px;
+  padding: 5px 12px; border: 1px solid var(--ink-line); background: rgba(255, 253, 248, 0.85);
+  font-family: var(--font-mono); font-size: 12px; color: var(--ink-2);
+  margin-bottom: 20px; border-radius: 3px;
+}
+.clab-sheet-meta b { color: var(--chem-teal); }
+
+.clab-hero-h1 {
+  margin: 0 0 18px;
+  font-family: var(--font-serif-cn);
+  font-size: clamp(36px, 4.6vw, 56px);
+  font-weight: 900; line-height: 1.18; letter-spacing: -0.02em; color: var(--ink);
+}
+.clab-underline {
+  position: relative; display: inline-block;
+}
+.clab-underline::after {
+  content: ""; position: absolute; left: -2px; right: -2px; bottom: 2px; height: 8px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'%3E%3Cpath d='M2 7 Q 30 2, 60 6 T 118 4' stroke='%23D23A2A' stroke-width='3.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center/100% 100%;
+}
+.clab-mark {
+  background: linear-gradient(transparent 14%, var(--hl) 14%, var(--hl) 90%, transparent 90%);
+  padding: 0 4px;
+}
+
+.clab-hero-sub {
+  margin: 0 0 22px; font-size: 16px; color: var(--ink-2); max-width: 520px; line-height: 1.75;
+}
+.clab-hero-sub em { font-style: normal; color: var(--pen-red); font-weight: 700; }
+
+.clab-checks {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px;
+  margin: 0 0 26px; padding: 0; list-style: none; max-width: 500px;
+}
+.clab-checks li {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 14.5px; font-weight: 700; color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.clab-checks li::before {
+  content: "✓"; display: inline-flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; border-radius: 4px;
+  border: 1.5px solid var(--ink); color: var(--pen-red); font-weight: 900; font-size: 13px;
+  background: var(--card); flex-shrink: 0;
+}
+
+.clab-hero-ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.clab-hand-note {
+  margin: 16px 0 0; font-family: var(--font-kai); font-size: 15px;
+  color: var(--pen-red); display: flex; align-items: center; gap: 8px;
+}
+
+/* 实时滴定曲线读数浮标 */
+.clab-hero-readout {
+  position: absolute; left: 74px; bottom: 14px; z-index: 2;
+  font-family: var(--font-mono); font-size: 12px; color: var(--chem-teal);
+  background: rgba(255, 253, 248, 0.85); border: 1px solid rgba(15, 118, 110, 0.22);
+  padding: 4px 10px; border-radius: 4px; font-variant-numeric: tabular-nums;
+}
+
+/* 右侧索引卡（即时试跑化学 SOP） */
+.clab-index-card {
+  position: relative; background: var(--card);
+  border: 1.5px solid var(--ink); border-radius: 6px;
+  box-shadow: var(--paper-shadow);
+  padding: 20px 22px 20px;
+  background-image: repeating-linear-gradient(transparent, transparent 31px, rgba(34, 108, 92, 0.08) 31px, rgba(34, 108, 92, 0.08) 32px);
+}
+.clab-index-card::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px;
+  background: var(--chem-teal); border-radius: 4px 4px 0 0;
+}
+.clab-clip {
+  position: absolute; top: -28px; left: 16px; width: 32px;
+  pointer-events: none; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.16));
+}
+.clab-card-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 0 0 10px 32px; border-bottom: 1.5px solid rgba(210, 58, 42, 0.35);
+  margin-bottom: 14px;
+}
+.clab-card-kicker {
+  font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--ink-2);
+}
+.clab-stamp {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 800; color: var(--pen-red);
+  border: 1.5px solid var(--pen-red); padding: 2px 7px; border-radius: 3px;
+  transform: rotate(-3deg); display: inline-block;
+}
+
+.clab-sop-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.clab-sop-tab {
+  padding: 5px 11px; border-radius: 4px; border: 1px solid var(--ink-line);
+  background: rgba(255, 253, 248, 0.9); color: var(--ink-2); font-size: 12.5px; font-weight: 700;
+  transition: all .15s;
+}
+.clab-sop-tab:hover { border-color: var(--ink); color: var(--ink); }
+.clab-sop-tab.active {
+  background: var(--ink); color: #FFFDF8; border-color: var(--ink);
+}
+
+.clab-eq-box {
+  background: rgba(244, 240, 230, 0.72); border: 1px dashed rgba(23, 25, 30, 0.22);
+  border-radius: 5px; padding: 14px 16px; margin-bottom: 14px; text-align: center;
+}
+.clab-eq-main {
+  font-family: Georgia, "Times New Roman", serif; font-size: 17px; font-weight: 700;
+  color: var(--ink); margin-bottom: 4px;
+}
+.clab-eq-sub { font-size: 12.5px; color: var(--ink-2); }
+
+.clab-steps-head {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 12px; color: var(--ink-3); font-family: var(--font-mono); margin-bottom: 8px;
+}
+.clab-steps-head b { color: var(--chem-emerald); }
+.clab-step-list { list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+.clab-step-list li {
+  display: flex; align-items: center; gap: 9px; font-size: 13.5px; color: var(--ink);
+  font-weight: 600;
+}
+.clab-step-num {
+  width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0;
+  border: 1.5px solid var(--pen-red); color: var(--pen-red);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 800; font-family: var(--font-mono);
+}
+.clab-key-pill {
+  margin-left: auto; font-size: 11px; font-weight: 700; padding: 1px 7px;
+  border-radius: 999px; background: #FFF7ED; color: #C2410C; border: 1px solid #FED7AA;
+  white-space: nowrap;
+}
+.clab-card-foot { display: flex; gap: 10px; }
+.clab-card-foot .clab-btn-dark { flex: 1; justify-content: center; padding: 10px 14px; font-size: 13.5px; }
+.clab-card-foot .clab-btn-ghost { padding: 10px 14px; font-size: 13.5px; }
+
+/* ─────────────────────────── 4. §1 活页夹 4 入口 ─────────────────────────── */
+.clab-binder-grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px;
+}
+.clab-folder {
+  position: relative; display: flex; flex-direction: column;
+  background: var(--card); border: 1.5px solid var(--ink); border-radius: 6px;
+  padding: 22px 20px 18px; box-shadow: var(--paper-shadow);
+  transition: transform .18s var(--ease-out), box-shadow .18s var(--ease-out);
+}
+.clab-folder:hover { transform: translateY(-4px); box-shadow: var(--paper-shadow-hover); }
+.clab-folder-tab {
+  position: absolute; top: -13px; left: 16px;
+  padding: 2px 10px; border-radius: 4px 4px 0 0; border: 1.5px solid var(--ink); border-bottom: none;
+  font-family: var(--font-mono); font-size: 11px; font-weight: 800; color: #fff;
+}
+.clab-folder.is-teal .clab-folder-tab { background: var(--chem-teal); }
+.clab-folder.is-blue .clab-folder-tab { background: var(--pen-blue); }
+.clab-folder.is-amber .clab-folder-tab { background: var(--chem-amber); }
+.clab-folder.is-red .clab-folder-tab { background: var(--pen-red); }
+
+.clab-folder h3 {
+  margin: 6px 0 8px; font-family: var(--font-serif-cn); font-size: 19px; font-weight: 900;
+}
+.clab-folder p { margin: 0 0 16px; font-size: 13.5px; color: var(--ink-2); flex: 1; }
+.clab-folder-meta {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-top: 10px; border-top: 1px dashed var(--ink-line);
+  font-size: 12.5px; font-weight: 700; color: var(--ink);
+}
+.clab-folder-meta span:last-child { color: var(--pen-red); }
+
+/* ─────────────────────────── 5. §2 滴定 pH 突跃显微镜 ─────────────────────────── */
+.clab-titr-stage {
+  display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px;
+  background: var(--card); border: 1.5px solid var(--ink); border-radius: 8px;
+  padding: 24px; box-shadow: var(--paper-shadow); position: relative;
+}
+.clab-titr-flask-col {
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  background: var(--paper); border: 1px dashed rgba(23, 25, 30, 0.22);
+  border-radius: 6px; padding: 16px;
+}
+.clab-titr-flask-col canvas { width: 100%; height: 260px; display: block; }
+.clab-ind-switch { display: flex; gap: 6px; width: 100%; margin-top: 10px; }
+.clab-ind-btn {
+  flex: 1; padding: 6px 8px; border-radius: 5px; border: 1px solid var(--ink-line);
+  background: var(--card); color: var(--ink-2); font-size: 12.5px; font-weight: 700;
+}
+.clab-ind-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+.clab-titr-plot-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.clab-titr-hud {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+}
+.clab-readout-group { display: flex; flex-wrap: wrap; gap: 12px; }
+.clab-metric {
+  background: var(--paper); border: 1px solid var(--ink-line); border-radius: 5px;
+  padding: 6px 12px; font-variant-numeric: tabular-nums;
+}
+.clab-metric small { display: block; font-size: 11px; color: var(--ink-3); font-family: var(--font-mono); }
+.clab-metric strong { font-size: 18px; font-family: var(--font-mono); color: var(--ink); }
+.clab-metric.is-ph strong { color: var(--chem-phenol); }
+
+.clab-endpoint-stamp {
+  font-family: var(--font-serif-cn); font-size: 14px; font-weight: 900;
+  color: var(--pen-red); border: 2px solid var(--pen-red); padding: 4px 12px;
+  border-radius: 4px; transform: rotate(-6deg); opacity: 0.18;
+  transition: opacity .25s, transform .25s;
+}
+.clab-endpoint-stamp.is-hit { opacity: 1; transform: rotate(-6deg) scale(1.06); background: rgba(210, 58, 42, 0.08); }
+
+.clab-titr-canvas-wrap {
+  position: relative; background: #FCFBF7; border: 1px solid var(--ink-line); border-radius: 6px;
+  overflow: hidden;
+}
+.clab-titr-canvas-wrap canvas { width: 100%; height: 230px; display: block; }
+
+.clab-titr-ctrl {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+}
+.clab-titr-ctrl input[type="range"] {
+  flex: 1; min-width: 180px; accent-color: var(--chem-teal); height: 6px;
+}
+.clab-micro-btn {
+  padding: 6px 12px; border-radius: 5px; border: 1px solid var(--ink);
+  background: var(--card); color: var(--ink); font-size: 12.5px; font-weight: 700;
+  font-family: var(--font-mono);
+}
+.clab-micro-btn:hover { background: var(--hl); }
+
+/* ─────────────────────────── 6. §3 实验室墨绿黑板 ─────────────────────────── */
+.clab-board-wrap {
+  display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.65fr); gap: 26px;
+  align-items: start;
+}
+.clab-chalkboard {
+  position: relative; background: radial-gradient(circle at 25% 20%, #2C3E36, var(--board) 60%, var(--board-2));
+  border: 10px solid var(--wood); border-radius: 8px;
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.42), 0 18px 34px -14px rgba(30, 20, 10, 0.45);
+  padding: 26px 28px 32px; color: var(--chalk);
+}
+.clab-board-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.clab-board-tab {
+  padding: 6px 13px; border-radius: 4px; border: 1px solid rgba(243, 240, 231, 0.28);
+  background: rgba(255, 255, 255, 0.06); color: rgba(243, 240, 231, 0.8);
+  font-size: 13px; font-weight: 700;
+}
+.clab-board-tab.active {
+  background: var(--chalk-yellow); color: var(--ink); border-color: var(--chalk-yellow);
+}
+.clab-board-title {
+  margin: 0 0 14px; font-family: var(--font-serif-cn); font-size: 22px; color: var(--chalk-yellow);
+}
+.clab-board-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.clab-board-steps li {
+  padding: 10px 14px; border-radius: 5px;
+  background: rgba(255, 255, 255, 0.045); border-left: 3px solid rgba(243, 240, 231, 0.3);
+}
+.clab-board-steps li.is-key {
+  background: rgba(244, 227, 140, 0.11); border-left-color: var(--chalk-yellow);
+}
+.clab-board-steps strong { display: block; font-size: 14.5px; color: var(--chalk); margin-bottom: 3px; }
+.clab-board-steps li.is-key strong { color: var(--chalk-yellow); }
+.clab-board-steps span { font-size: 13.5px; color: rgba(243, 240, 231, 0.86); }
+.clab-eraser {
+  position: absolute; right: 20px; bottom: -18px; width: 112px; pointer-events: none;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.35));
+}
+
+.clab-stickies { display: flex; flex-direction: column; gap: 18px; }
+.clab-sticky {
+  padding: 20px 20px 18px; border-radius: 3px; border: 1px solid rgba(23, 25, 30, 0.14);
+  box-shadow: 0 12px 24px -14px rgba(60, 40, 10, 0.32);
+  font-family: var(--font-kai); font-size: 15.5px; line-height: 1.7; color: var(--ink);
+}
+.clab-sticky.is-yellow { background: #FFF5A8; transform: rotate(1.4deg); }
+.clab-sticky.is-pink { background: #FCE1E4; transform: rotate(-1.2deg); }
+.clab-sticky h4 {
+  margin: 0 0 8px; font-family: var(--font-serif-cn); font-size: 16px; color: var(--pen-red);
+}
+
+/* ─────────────────────────── 7. §4 三大活体实验卡 ─────────────────────────── */
+.clab-exp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.clab-exp-card {
+  background: var(--card); border: 1.5px solid var(--ink); border-radius: 7px;
+  padding: 18px; box-shadow: var(--paper-shadow); display: flex; flex-direction: column; gap: 12px;
+}
+.clab-exp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.clab-exp-head h3 { margin: 0; font-family: var(--font-serif-cn); font-size: 18px; font-weight: 900; }
+.clab-exp-tag {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+  padding: 2px 7px; border-radius: 3px; background: var(--paper); border: 1px solid var(--ink-line);
+  color: var(--ink-2);
+}
+.clab-exp-canvas {
+  width: 100%; height: 180px; display: block; border-radius: 5px;
+  background: #FAF8F2; border: 1px solid var(--ink-line);
+}
+.clab-exp-ctrls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.clab-mini-pill {
+  padding: 4px 9px; border-radius: 4px; border: 1px solid var(--ink-line);
+  background: var(--paper); color: var(--ink-2); font-size: 12px; font-weight: 700;
+}
+.clab-mini-pill.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+.clab-exp-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 13px; color: var(--ink-2); padding-top: 8px; border-top: 1px dashed var(--ink-line);
+}
+.clab-exp-foot a { color: var(--chem-teal); font-weight: 800; }
+
+/* ─────────────────────────── 8. 页脚 ─────────────────────────── */
+.clab-footer {
+  border-top: 1.5px solid rgba(23, 25, 30, 0.16);
+  background: rgba(236, 230, 214, 0.55);
+  padding: 34px 0 42px;
+}
+.clab-footer-in {
+  display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.clab-footer-links { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; font-size: 13.5px; font-weight: 600; color: var(--ink-2); }
+.clab-footer-links a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.clab-footer-fine { margin: 0; font-size: 12.5px; color: var(--ink-3); }
+
+@media (max-width: 980px) {
+  .clab-hero-grid { grid-template-columns: 1fr; }
+  .clab-binder-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .clab-titr-stage { grid-template-columns: 1fr; }
+  .clab-board-wrap { grid-template-columns: 1fr; }
+  .clab-exp-grid { grid-template-columns: 1fr; }
+  .clab-deco-pencil, .clab-binder-holes, .clab-margin-line { display: none; }
+}
+@media (max-width: 640px) {
+  .clab-nav-links { display: none; }
+  .clab-binder-grid { grid-template-columns: 1fr; }
+  .clab-checks { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
